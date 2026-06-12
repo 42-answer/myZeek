@@ -1,0 +1,155 @@
+%doc-id= Zeek::ModbusRTU;
+%doc-description = "Modbus RTU analyzer";
+
+protocol analyzer spicy::ModbusRTU over TCP:
+    parse with ModbusRTU::Frame;
+
+protocol analyzer spicy::ModbusRTUResponse over TCP:
+    parse with ModbusRTU::Response;
+
+protocol analyzer spicy::ModbusRTUException over TCP:
+    parse with ModbusRTU::ExceptionResponse;
+
+protocol analyzer spicy::ModbusRTUMultipleWrite over TCP:
+    parse with ModbusRTU::WriteMultipleRequest;
+
+protocol analyzer spicy::ModbusRTURegisterResponse over TCP:
+    parse with ModbusRTU::RegisterResponse;
+
+protocol analyzer spicy::ModbusRTUWriteResponse over TCP:
+    parse with ModbusRTU::WriteResponse;
+
+protocol analyzer spicy::ModbusRTUDiagnosticRequest over TCP:
+    parse with ModbusRTU::DiagnosticRequest;
+
+protocol analyzer spicy::ModbusRTUDiagnosticResponse over TCP:
+    parse with ModbusRTU::DiagnosticResponse;
+
+protocol analyzer spicy::ModbusRTUMaskWriteRequest over TCP:
+    parse with ModbusRTU::MaskWriteRequest;
+
+protocol analyzer spicy::ModbusRTUMaskWriteResponse over TCP:
+    parse with ModbusRTU::MaskWriteResponse;
+
+protocol analyzer spicy::ModbusRTUDeviceIdentificationRequest over TCP:
+    parse with ModbusRTU::DeviceIdentificationRequest;
+
+protocol analyzer spicy::ModbusRTUDeviceIdentificationResponse over TCP:
+    parse with ModbusRTU::DeviceIdentificationResponse;
+
+protocol analyzer spicy::ModbusRTUFIFORequest over TCP:
+    parse with ModbusRTU::FIFORequest;
+
+protocol analyzer spicy::ModbusRTUFIFOResponse over TCP:
+    parse with ModbusRTU::FIFOResponse;
+
+
+import ModbusRTU;
+
+on ModbusRTU::Frame -> event ModbusRTU::modbus_rtu_frame(
+    $conn,
+    self.slave,
+    self.func,
+    self.start_reg,
+    self.quantity
+);
+
+on ModbusRTU::Response -> event ModbusRTU::modbus_rtu_response(
+    $conn,
+    self.slave,
+    self.func,
+    self.byte_count
+);
+
+on ModbusRTU::ExceptionResponse -> event ModbusRTU::modbus_rtu_exception(
+    $conn,
+    self.slave,
+    self.func,
+    self.exception_code
+);
+
+on ModbusRTU::WriteMultipleRequest -> event ModbusRTU::modbus_rtu_multiple_write(
+    $conn,
+    self.slave,
+    self.func,
+    self.start_reg,
+    self.quantity,
+    self.byte_count
+);
+
+on ModbusRTU::RegisterResponse -> event ModbusRTU::modbus_rtu_register_response(
+    $conn,
+    self.slave,
+    self.func,
+    ModbusRTU::register_values(self.registers)
+);
+
+on ModbusRTU::WriteResponse -> event ModbusRTU::modbus_rtu_write_response(
+    $conn,
+    self.slave,
+    self.func,
+    self.start_reg,
+    self.quantity_or_value
+);
+
+on ModbusRTU::DiagnosticRequest -> event ModbusRTU::modbus_rtu_diagnostic_request(
+    $conn,
+    self.slave,
+    self.subfunction,
+    self.data
+);
+
+on ModbusRTU::DiagnosticResponse -> event ModbusRTU::modbus_rtu_diagnostic_response(
+    $conn,
+    self.slave,
+    self.subfunction,
+    self.data
+);
+
+on ModbusRTU::MaskWriteRequest -> event ModbusRTU::modbus_rtu_mask_write_request(
+    $conn,
+    self.slave,
+    self.address,
+    self.and_mask,
+    self.or_mask
+);
+
+on ModbusRTU::MaskWriteResponse -> event ModbusRTU::modbus_rtu_mask_write_response(
+    $conn,
+    self.slave,
+    self.address,
+    self.and_mask,
+    self.or_mask
+);
+
+on ModbusRTU::DeviceIdentificationRequest ->
+event ModbusRTU::modbus_rtu_device_identification_request(
+    $conn,
+    self.slave,
+    self.read_device_id_code,
+    self.object_id
+);
+
+on ModbusRTU::DeviceIdentificationResponse ->
+event ModbusRTU::modbus_rtu_device_identification_response(
+    $conn,
+    self.slave,
+    self.num_objects
+);
+
+on ModbusRTU::FIFORequest ->
+event ModbusRTU::modbus_rtu_fifo_request(
+    $conn,
+    self.slave,
+    self.pointer_address
+);
+
+on ModbusRTU::FIFOResponse ->
+event ModbusRTU::modbus_rtu_fifo_response(
+    $conn,
+    self.slave,
+    self.byte_count,
+    self.fifo_count
+);
+
+

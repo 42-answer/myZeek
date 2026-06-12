@@ -1,0 +1,326 @@
+module ModbusRTU;
+
+import spicy;
+
+public type Frame = unit {
+    slave      : uint8;
+    func       : uint8;
+
+    start_reg  : uint16 &byte-order=spicy::ByteOrder::Big;
+    quantity   : uint16 &byte-order=spicy::ByteOrder::Big;
+
+    crc        : uint16 &byte-order=spicy::ByteOrder::Little;
+
+    on %done {
+        spicy::accept_input();
+    }
+};
+
+
+type WriteMultipleCoils = unit {
+
+    start_reg : uint16 &byte-order=spicy::ByteOrder::Big;
+
+    quantity : uint16 &byte-order=spicy::ByteOrder::Big;
+
+    byte_count : uint8;
+
+    coil_values : bytes &size=self.byte_count;
+
+    crc : uint16 &byte-order=spicy::ByteOrder::Little;
+};
+
+type WriteMultipleRegisters = unit {
+
+    start_reg : uint16 &byte-order=spicy::ByteOrder::Big;
+
+    quantity : uint16 &byte-order=spicy::ByteOrder::Big;
+
+    byte_count : uint8;
+
+    register_values : bytes &size=self.byte_count;
+
+    crc : uint16 &byte-order=spicy::ByteOrder::Little;
+};
+
+public type WriteMultipleRequest = unit {
+
+    slave : uint8;
+
+    func : uint8;
+
+    start_reg : uint16 &byte-order=spicy::ByteOrder::Big;
+
+    quantity : uint16 &byte-order=spicy::ByteOrder::Big;
+
+    byte_count : uint8;
+
+    values : bytes &size=self.byte_count;
+
+    crc : uint16 &byte-order=spicy::ByteOrder::Little;
+
+    on %done {
+        spicy::accept_input();
+    }
+};
+
+
+type Register = unit {
+    value : uint16 &byte-order=spicy::ByteOrder::Big;
+};
+
+type FIFOValue = unit {
+    value : uint16 &byte-order=spicy::ByteOrder::Big;
+};
+
+
+public function register_values(r: vector<Register>) : vector<uint64>
+{
+    local v: vector<uint64>;
+
+    for ( x in r )
+        v.push_back(x.value);
+
+    return v;
+}
+
+
+public type RegisterResponse = unit {
+
+    slave : uint8;
+
+    func : uint8;
+
+    byte_count : uint8;
+
+    registers : Register[] &size=self.byte_count;
+
+    crc : uint16 &byte-order=spicy::ByteOrder::Little;
+
+    on %done {
+        spicy::accept_input();
+    }
+};
+
+
+public type WriteResponse = unit {
+
+    slave : uint8;
+
+    func : uint8;
+
+    start_reg : uint16 &byte-order=spicy::ByteOrder::Big;
+
+    quantity_or_value : uint16 &byte-order=spicy::ByteOrder::Big;
+
+    crc : uint16 &byte-order=spicy::ByteOrder::Little;
+
+    on %done {
+        spicy::accept_input();
+    }
+};
+
+
+public type DiagnosticRequest = unit {
+
+    slave : uint8;
+
+    func : uint8;
+
+    subfunction : uint16 &byte-order=spicy::ByteOrder::Big;
+
+    data : uint16 &byte-order=spicy::ByteOrder::Big;
+
+    crc : uint16 &byte-order=spicy::ByteOrder::Little;
+
+    on %done {
+        spicy::accept_input();
+    }
+};
+
+public type DiagnosticResponse = unit {
+
+    slave : uint8;
+
+    func : uint8;
+
+    subfunction : uint16 &byte-order=spicy::ByteOrder::Big;
+
+    data : uint16 &byte-order=spicy::ByteOrder::Big;
+
+    crc : uint16 &byte-order=spicy::ByteOrder::Little;
+
+    on %done {
+        spicy::accept_input();
+    }
+};
+
+
+
+public type MaskWriteRequest = unit {
+
+    slave : uint8;
+
+    func : uint8;
+
+    address : uint16 &byte-order=spicy::ByteOrder::Big;
+
+    and_mask : uint16 &byte-order=spicy::ByteOrder::Big;
+
+    or_mask : uint16 &byte-order=spicy::ByteOrder::Big;
+
+    crc : uint16 &byte-order=spicy::ByteOrder::Little;
+
+    on %done {
+        spicy::accept_input();
+    }
+};
+
+public type MaskWriteResponse = unit {
+
+    slave : uint8;
+
+    func : uint8;
+
+    address : uint16 &byte-order=spicy::ByteOrder::Big;
+
+    and_mask : uint16 &byte-order=spicy::ByteOrder::Big;
+
+    or_mask : uint16 &byte-order=spicy::ByteOrder::Big;
+
+    crc : uint16 &byte-order=spicy::ByteOrder::Little;
+
+    on %done {
+        spicy::accept_input();
+    }
+};
+
+
+type DeviceIdentificationObject = unit {
+
+    object_id : uint8;
+
+    length : uint8;
+
+    value : bytes &size=self.length;
+};
+
+
+public type DeviceIdentificationRequest = unit {
+
+    slave : uint8;
+
+    func : uint8;
+
+    mei_type : uint8;
+
+    read_device_id_code : uint8;
+
+    object_id : uint8;
+
+    crc : uint16 &byte-order=spicy::ByteOrder::Little;
+
+	    on %done {
+        spicy::accept_input();
+    }
+};
+
+
+public type DeviceIdentificationResponse = unit {
+
+    slave : uint8;
+
+    func : uint8;
+
+    mei_type : uint8;
+
+    read_device_id_code : uint8;
+
+    conformity_level : uint8;
+
+    more_follows : uint8;
+
+    next_object_id : uint8;
+
+    num_objects : uint8;
+
+    objects : DeviceIdentificationObject[] &size=self.num_objects;
+
+    crc : uint16 &byte-order=spicy::ByteOrder::Little;
+
+    on %done {
+        spicy::accept_input();
+    }
+};
+
+
+
+
+
+
+
+
+public type FIFORequest = unit {
+
+    slave : uint8;
+
+    func : uint8;
+
+    pointer_address : uint16 &byte-order=spicy::ByteOrder::Big;
+
+    crc : uint16 &byte-order=spicy::ByteOrder::Little;
+
+    on %done {
+        spicy::accept_input();
+    }
+};
+
+
+public type FIFOResponse = unit {
+
+    slave : uint8;
+
+    func : uint8;
+
+    byte_count : uint16 &byte-order=spicy::ByteOrder::Big;
+
+    fifo_count : uint16 &byte-order=spicy::ByteOrder::Big;
+
+    payload : bytes &size=(self.byte_count - 2);
+
+    crc : uint16 &byte-order=spicy::ByteOrder::Little;
+
+    on %done {
+        spicy::accept_input();
+    }
+};
+
+
+public type Response = unit {
+    slave      : uint8;
+    func       : uint8;
+
+    byte_count : uint8;
+
+    payload    : bytes &size=self.byte_count;
+
+    crc : uint16 &byte-order=spicy::ByteOrder::Little;
+
+    on %done {
+        spicy::accept_input();
+    }
+};
+
+public type ExceptionResponse = unit {
+    slave : uint8;
+
+    func : uint8;
+
+    exception_code : uint8;
+
+    crc : uint16 &byte-order=spicy::ByteOrder::Little;
+
+    on %done {
+        spicy::accept_input();
+    }
+};

@@ -1,0 +1,11 @@
+event zeek_init()
+{
+    local ports: set[port] = { 5021/tcp };
+
+    Analyzer::register_for_ports(
+        Analyzer::ANALYZER_SPICY_MODBUSRTURESPONSE,
+        ports
+    );
+
+    print "ModbusRTUResponse analyzer registered";
+}

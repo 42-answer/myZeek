@@ -1,5 +1,6 @@
 include(ZeekPlugin)
 
+add_subdirectory(modbus_rtu)
 add_subdirectory(bittorrent)
 add_subdirectory(conn-size)
 add_subdirectory(dce-rpc)
