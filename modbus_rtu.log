@@ -1,0 +1,15 @@
+#separator \x09
+#set_separator	,
+#empty_field	(empty)
+#unset_field	-
+#path	modbus_rtu
+#open	2026-06-15-13-05-38
+#fields	ts	uid	id.orig_h	id.orig_p	id.resp_h	id.resp_p	slave	func	operation	start_reg	quantity	byte_count	exception_code	subfunction	and_mask	or_mask	value_or_quantity	registers
+#types	time	string	addr	port	addr	port	count	count	string	count	count	count	count	count	count	count	count	vector[count]
+1781169190.600199	CSgJ1zEWGxFpAUgTb	10.0.0.1	12345	10.0.0.2	5020	1	1	Read Coils	100	2	-	-	-	-	-	-	-
+1781169190.600884	Ckc7yarHh4mmlrBEe	10.0.0.1	12346	10.0.0.2	5020	1	2	Read Discrete Inputs	100	2	-	-	-	-	-	-	-
+1781169190.601291	C8iFey3Jqws8vQjeXf	10.0.0.1	12347	10.0.0.2	5020	1	3	Read Holding Registers	100	2	-	-	-	-	-	-	-
+1781169190.601654	CMxLKh3R52dootsSo7	10.0.0.1	12348	10.0.0.2	5020	1	4	Read Input Registers	100	2	-	-	-	-	-	-	-
+1781169190.602016	Cn8o2Nkz13Ic5Tlo3	10.0.0.1	12349	10.0.0.2	5020	1	5	Write Single Coil	100	65280	-	-	-	-	-	-	-
+1781169190.602381	CtckNT1L08m4jOHFU	10.0.0.1	12350	10.0.0.2	5020	1	6	Write Single Register	100	4660	-	-	-	-	-	-	-
+#close	2026-06-15-13-05-38

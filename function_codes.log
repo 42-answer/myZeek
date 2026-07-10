@@ -1,0 +1,15 @@
+#separator \x09
+#set_separator	,
+#empty_field	(empty)
+#unset_field	-
+#path	function_codes
+#open	2026-06-12-09-49-10
+#fields	ts	func
+#types	time	count
+1781169190.600199	1
+1781169190.600884	2
+1781169190.601291	3
+1781169190.601654	4
+1781169190.602016	5
+1781169190.602381	6
+#close	2026-06-12-09-49-10
