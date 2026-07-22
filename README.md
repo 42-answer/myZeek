@@ -1,127 +1,159 @@
-<h1 align="center">
+# Zeek Modbus RTU Extension
 
-[![Zeek Logo](https://zeek.org/wp-content/uploads/2020/04/zeek-logo-without-text.png)](https://www.zeek.org)
+This repository extends Zeek with Modbus RTU visibility, response correlation, and
+anomaly-detection policies for industrial traffic. The project was built to model
+real Modbus RTU deployments, instrument the protocol at the Zeek script layer,
+and surface security-relevant behavior such as unsafe register writes, missing
+responses, unsolicited responses, and flood-style abuse.
 
-The Zeek Network Security Monitor
+The implementation is centered around three layers:
 
-</h1><h4 align="center">
+1. Spicy-backed Modbus RTU analyzers registered on TCP/5020.
+2. Zeek event handlers that normalize requests, responses, and exceptions into
+   structured logs.
+3. Detection scripts that encode operational security rules derived from real
+   protocol behavior.
 
-A [powerful](https://old.zeek.org/why_choose_zeek.pdf) framework for network
-traffic analysis and security monitoring.
-
-[_Key Features_](#key-features) —
-[_Documentation_](https://docs.zeek.org/en/stable/index.html) —
-[_Getting Started_](#getting-started) —
-[_Development_](#development) —
-[_License_](#license)
-
-[![Coverage Status](https://coveralls.io/repos/github/zeek/zeek/badge.svg?branch=master)](https://coveralls.io/github/zeek/zeek?branch=master)
-[![Build Status](https://img.shields.io/cirrus/github/zeek/zeek)](https://cirrus-ci.com/github/zeek/zeek)
-
-[![Slack](https://img.shields.io/badge/slack-@zeek-brightgreen.svg?logo=slack)](https://zeek.org/slack)
-[![Discourse](https://img.shields.io/discourse/status?server=https%3A%2F%2Fcommunity.zeek.org)](https://community.zeek.org)
-
-[![Mastodon](https://img.shields.io/badge/mastodon-@zeek@infosec.exchange-brightgreen.svg?logo=mastodon)](https://infosec.exchange/@zeek)
-[![Bluesky](https://img.shields.io/badge/bluesky-@zeek-brightgreen.svg?logo=bluesky)](https://bsky.app/profile/zeek.org)
-
-</h4>
-
-
-Key Features
---------------
-
-* __In-depth Analysis__
-	Zeek ships with analyzers for many protocols, enabling high-level semantic
-  analysis at the application layer.
-
-* __Adaptable and Flexible__
-	Zeek's domain-specific scripting language enables site-specific monitoring
-  policies and means that it is not restricted to any particular detection
-  approach.
-
-* __Efficient__
-	Zeek targets high-performance networks and is used operationally at a variety
-  of large sites.
-
-* __Highly Stateful__
-	Zeek keeps extensive application-layer state about the network it monitors
-  and provides a high-level archive of a network's activity.
-
-Getting Started
----------------
-
-The best place to find information about getting started with Zeek is
-our web site [www.zeek.org](https://www.zeek.org), specifically the
-[documentation](https://docs.zeek.org/en/stable/index.html) section
-there. On the web site you can also find downloads for stable
-releases, tutorials on getting Zeek set up, and many other useful
-resources.
-
-You can find release notes in [NEWS](https://github.com/zeek/zeek/blob/master/NEWS),
-and a complete record of all changes in [CHANGES](https://github.com/zeek/zeek/blob/master/CHANGES).
-
-To work with the most recent code from the development branch of Zeek,
-clone the master git repository:
-
-`git clone --recursive https://github.com/zeek/zeek`
-
-With all [dependencies](https://docs.zeek.org/en/stable/install/install.html#prerequisites)
-in place, build and install:
-
-`./configure && make && sudo make install`
-
-Write your first Zeek script:
-
-```zeek
-# File "hello.zeek"
-
-event zeek_init()
-    {
-    print "Hello World!";
-    }
+```mermaid
+flowchart LR
+    A[Modbus RTU traffic over TCP/5020] --> B[Spicy analyzers]
+    B --> C[Zeek events]
+    C --> D[Structured logging]
+    C --> E[Detection rules]
+    D --> F[modbus_rtu.log and scenario-specific logs]
+    E --> G[Critical write, flood, missing response, unsolicited response]
 ```
 
-And run it:
+## What This Repository Adds
 
-`zeek hello.zeek`
+### Protocol coverage
 
-For learning more about the Zeek scripting
-language, [try.zeek.org](https://try.zeek.org) is a great resource.
+The repository wires Zeek to the following Modbus RTU event families:
 
-Development
------------
+- `modbus_rtu_frame` for request parsing.
+- `modbus_rtu_response` for generic response parsing.
+- `modbus_rtu_register_response` for register-bearing responses.
+- `modbus_rtu_multiple_write` for function codes 15 and 16.
+- `modbus_rtu_write_response` for write acknowledgements.
+- `modbus_rtu_exception` for exception codes.
+- `modbus_rtu_diagnostic_request` and `modbus_rtu_diagnostic_response`.
+- `modbus_rtu_mask_write_request` and `modbus_rtu_mask_write_response`.
+- `modbus_rtu_fifo_request` and `modbus_rtu_fifo_response`.
 
-Zeek is developed on GitHub by its community. We welcome
-contributions. Working on an open source project like Zeek can be an
-incredibly rewarding experience and, packet by packet, makes the
-Internet a little safer. Today, as a result of countless
-contributions, Zeek is used operationally around the world by major
-companies and educational and scientific institutions alike for
-securing their cyber infrastructure.
+The example policies register the analyzers on `5020/tcp`, which matches the
+deployment model used in this project.
 
-If you're interested in getting involved, we collect feature requests
-and issues on GitHub [here](https://github.com/zeek/zeek/issues) and
-you might find
-[these](https://github.com/zeek/zeek/labels/good%20first%20issue)
-to be a good place to get started. More information on Zeek's
-development can be found
-[here](https://docs.zeek.org/en/current/devel/index.html), and information
-about its community and mailing lists (which are fairly active) can be
-found [here](https://www.zeek.org/community/).
+### Structured logging
 
-License
--------
+`modbus_rtu_logging.zeek` creates the `ModbusRTU::LOG` stream and records:
 
-Zeek comes with a BSD license, allowing for free use with virtually no
-restrictions. You can find it [here](https://github.com/zeek/zeek/blob/master/COPYING).
+- timestamp, connection UID, and connection tuple
+- slave address and function code
+- semantic operation label
+- request metadata such as starting register, quantity, and byte count
+- diagnostic and mask-write fields where relevant
+- register vectors for register responses
 
+This gives downstream tooling a single normalized telemetry source for request,
+response, and exception analysis.
 
-Tooling
--------
+### Behavioral and security rules
 
-We use the following tooling to help discover issues to fix, amongst a number of
-others.
+The `modbus_rules/` directory contains the project’s higher-value detections and
+operational debugging helpers:
 
-- [Clang-Tidy](https://clang.llvm.org/extra/clang-tidy/)
-- [Coverity](https://scan.coverity.com/projects/bro)
-- [PVS-Studio](https://pvs-studio.com/en/pvs-studio/?utm_source=github&utm_medium=organic&utm_campaign=open_source) - static analyzer for C, C++, C#, and Java code.
+- `critical_register_write.zeek` flags writes to `0x07EC` and `0x07ED`.
+- `modbus_flood_detection.zeek` counts requests per source IP and logs when a
+  source reaches the configured threshold.
+- `missing_response_detection.zeek` compares request and response counts per
+  slave at shutdown and reports gaps.
+- `unsolicited_response_detection.zeek` reports slaves that emit more responses
+  than requests.
+- `write_detection.zeek` records multi-write activity.
+- `register_request_response.zeek` correlates register requests and register
+  responses.
+- `register_multiple_write.zeek` enables the multi-write analyzer.
+- `register_response.zeek` enables the request and response analyzers.
+
+The remaining scripts in the directory are debugging and correlation aids used to
+trace parser behavior during development.
+
+## Repository Layout
+
+| Path | Purpose |
+| --- | --- |
+| `modbus_rtu_logging.zeek` | Core structured log stream for Modbus RTU telemetry |
+| `modbus_rules/` | Detection rules, analyzer registration, and debugging scripts |
+| `demo_all.zeek` | Exhaustive event demo covering request, response, diagnostic, mask-write, and FIFO callbacks |
+| `print_function_code.zeek` | Minimal function-code logger |
+| `test_*.zeek` | Script-level smoke tests for the RTU event surface |
+| `test_pcaps/` | Generated pcaps, log fixtures, and attack scenario artifacts |
+| `generate_*.py` | Scapy-based traffic generators for repeatable test inputs |
+| `make_pcap.py` | Small helper for generating a simple Modbus RTU sample capture |
+
+## Real-World Security Model
+
+This repository is not only a parser exercise. It also captures abuse patterns and
+vulnerabilities observed in a realistic industrial control environment:
+
+- unsafe writes to critical registers
+- missing request/response completion
+- unsolicited or out-of-band responses
+- bursty request behavior that resembles flooding or brute-force probing
+
+Those conditions are encoded as Zeek policies so the same deployment can both
+observe protocol semantics and flag suspicious behavior.
+
+## Working With The Scripts
+
+Load the analyzer registration and policy scripts in the Zeek scripts path, then
+run against a capture or live traffic:
+
+```zeek
+@load ./modbus_rtu_logging
+@load ./modbus_rules/register_response
+@load ./modbus_rules/register_multiple_write
+@load ./modbus_rules/write_detection
+@load ./modbus_rules/critical_register_write
+@load ./modbus_rules/modbus_flood_detection
+@load ./modbus_rules/missing_response_detection
+@load ./modbus_rules/unsolicited_response_detection
+```
+
+Example capture replay:
+
+```bash
+zeek -r test_pcaps/modbus_request_response.pcap demo_all.zeek
+```
+
+The `test_pcaps/` directory contains ready-made fixtures for request/response,
+write, flood, missing-response, and unsolicited-response scenarios, along with
+the logs produced by those runs.
+
+## Generating Fixtures
+
+The Python generators use Scapy to produce reproducible PCAPs. A typical workflow
+is:
+
+```bash
+python3 -m pip install scapy
+python3 generate_modbus_requests.py
+python3 make_pcap.py
+```
+
+The resulting artifacts are intended for analyzer validation and for documenting
+the exact traffic shapes that motivated the rule set.
+
+## Notes
+
+- The analyzer registration in this repository is intentionally scoped to the
+  TCP/5020 deployment used by the project.
+- The detection rules are heuristic and should be tuned to the process and asset
+  inventory of the target environment before production use.
+- The log schema is designed to be stable enough for downstream correlation,
+  but the repository keeps the implementation simple and inspectable.
+
+## License
+
+This repository follows the Zeek project licensing model. See `COPYING` for the
+full text.
