@@ -1,0 +1,10 @@
+#separator \x09
+#set_separator	,
+#empty_field	(empty)
+#unset_field	-
+#path	modbus_write
+#open	2026-07-21-16-34-16
+#fields	ts	uid	slave	func	start_reg	quantity
+#types	time	string	count	count	count	count
+1784642694.311851	C0L04LDFXCcKEND91	1	16	100	2
+#close	2026-07-21-16-34-16

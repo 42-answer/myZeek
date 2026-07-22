@@ -1,0 +1,10 @@
+#separator \x09
+#set_separator	,
+#empty_field	(empty)
+#unset_field	-
+#path	missing_response
+#open	2026-07-21-17-29-36
+#fields	ts	slave	requests	responses	missing
+#types	time	count	count	count	count
+1784647770.234727	11	10	7	3
+#close	2026-07-21-17-29-36

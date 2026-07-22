@@ -1,0 +1,10 @@
+#separator \x09
+#set_separator	,
+#empty_field	(empty)
+#unset_field	-
+#path	critical_register_write
+#open	2026-07-21-16-41-16
+#fields	ts	uid	slave	func	start_reg	quantity	register_name
+#types	time	string	count	count	count	count	string
+1784644863.070242	CRCu3f1Ha8jz4mxl	11	16	2028	1	Register_0x07EC
+#close	2026-07-21-16-41-16
